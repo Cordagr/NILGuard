@@ -194,7 +194,7 @@ function Contracts101QuizPage() {
               className="contracts101-quiz-back-button"
               onClick={handleBackToEducation}
             >
-              ← Education Dashboard
+              ← Back to Dashboard
             </button>
 
           </div>

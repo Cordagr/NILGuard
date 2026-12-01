@@ -4317,13 +4317,54 @@ async function start() {
     try {
       const userId = String(req.user._id);
       const contractId = req.params.contractId;
+      const requestId = String(req.query.requestId || '').trim();
       console.log('Contract analysis request:', { contractId, userId });
       if (!contractId) {
         return res.status(400).json({ message: 'Missing contractId.' });
       }
 
-      // Find the contract in the database
-      const contract = await contractsCollection.findOne({ contractId, userId });
+      let documentRequest = null;
+      let contract = await contractsCollection.findOne({ contractId, userId });
+
+      if (req.user.role === 'compliance') {
+        assertUserRole(req.user, 'compliance');
+        const complianceRequestQuery = {
+          contractId,
+          ...(requestId ? { requestId } : {}),
+          $or: [
+            { assignedComplianceUserId: userId },
+            { complianceParticipantIds: { $contains: userId } }
+          ]
+        };
+        documentRequest = await documentRequestsCollection.findOne(complianceRequestQuery);
+
+        if (documentRequest) {
+          contract = await contractsCollection.findOne({
+            contractId,
+            userId: String(documentRequest.studentUserId)
+          });
+        }
+      } else if (req.user.role === 'student') {
+        documentRequest = await documentRequestsCollection.findOne({
+          contractId,
+          studentUserId: userId,
+          ...(requestId ? { requestId } : {})
+        });
+      }
+
+      const studentProfile = documentRequest?.studentUserId
+        ? await usersCollection.findOne({ _id: String(documentRequest.studentUserId) })
+        : null;
+      const schoolFromEmail = resolveSchoolFromEmail(
+        documentRequest?.studentEmail || studentProfile?.email
+      );
+      const studentSchool = studentProfile?.school || schoolFromEmail?.school || null;
+      const studentDivision =
+        documentRequest?.studentDivision ||
+        studentProfile?.ncaaDivision ||
+        schoolFromEmail?.division ||
+        null;
+
       if (!contract) {
         console.log('Contract not found for analysis:', { contractId, userId });
         return res.status(404).json({ message: 'Contract not found.' });
@@ -4419,6 +4460,24 @@ async function start() {
 
       res.json({
         contract: serializeContract(contract),
+        review: documentRequest ? {
+          requestId: documentRequest.requestId,
+          status: documentRequest.status,
+          studentName: documentRequest.studentName ||
+            [studentProfile?.firstName, studentProfile?.lastName].filter(Boolean).join(' ') ||
+            null,
+          studentEmail: documentRequest.studentEmail || null,
+          studentSchool,
+          studentDivision,
+          assignedComplianceEmail: documentRequest.assignedComplianceEmail || null,
+          rejectionReason: documentRequest.rejectionReason || '',
+          submittedAt: documentRequest.submittedAt || null,
+          reviewedAt: documentRequest.reviewedAt || null,
+          reviewerEmail: documentRequest.reviewerEmail || null,
+          reviewDueAt: getReviewDueAt(documentRequest),
+          guidelines: documentRequest.guidelines || [],
+          reviewHistory: documentRequest.reviewHistory || []
+        } : null,
         analysis,
         summary: {
           contractScreeningPassed: analysis.isContract,
@@ -4427,7 +4486,7 @@ async function start() {
           passedCheckpointCount: analysis.legalCategoryCount || 0,
           topSeverity: findings.some(f => f.severity === 'high') ? 'high' : 'low',
           generatedAt: new Date(),
-          school: contract.school,
+          school: contract.school || studentSchool,
           division: contract.ncaaDivision,
           stateName: contract.schoolStateName
         },

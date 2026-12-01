@@ -1,19 +1,20 @@
 .nil-deals-quiz-page {
   min-height: 100vh;
-  background: #f5f7fb;
-  color: #1f2937;
+  background: #F5F0E8;
+  color: #181818;
   font-family: var(--font-family);
 }
 
 .nil-deals-quiz-header {
-  background: #ffffff;
-  border-bottom: 1px solid #e5e7eb;
+  background: #F5F0E8;
+  border-bottom: 1px solid #D8C8B5;
 }
 
 .nil-deals-quiz-header-content {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 32px 24px;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 2rem 2.5rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -25,13 +26,13 @@
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.12em;
-  color: #2563eb;
+  color: #E84B0B;
 }
 
 .nil-deals-quiz-header h1 {
   margin: 0;
   font-size: 1.8rem;
-  color: #111827;
+  color: #E84B0B;
 }
 
 .nil-deals-quiz-subtitle {
@@ -40,19 +41,25 @@
 }
 
 .nil-deals-quiz-back-button {
-  border: 1px solid #d1d5db;
+  align-self: flex-start;
+  flex-shrink: 0;
+  min-height: 38px;
+  margin: 0;
+  border: 1px solid #D8C8B5;
   background: #ffffff;
-  color: #374151;
-  padding: 11px 18px;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  font-weight: 600;
+  color: #181818;
+  padding: 0 14px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
 }
 
 .nil-deals-quiz-back-button:hover {
-  background: #f9fafb;
+  background: #F7F8FA;
+  border-color: #D8C8B5;
 }
 
 .nil-deals-quiz-content {
@@ -64,7 +71,7 @@
 .nil-deals-quiz-card,
 .nil-deals-results-card {
   background: #ffffff;
-  border: 1px solid #e5e7eb;
+  border: 1px solid #D8C8B5;
   border-radius: 14px;
   padding: 36px;
   box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
@@ -84,7 +91,7 @@
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #2563eb;
+  color: #E84B0B;
 }
 
 .nil-deals-quiz-top h2 {
@@ -110,7 +117,7 @@
 
 .nil-deals-quiz-progress-fill {
   height: 100%;
-  background: #2563eb;
+  background: #E84B0B;
   border-radius: 999px;
   transition: width 0.3s ease;
 }
@@ -135,7 +142,7 @@
   align-items: center;
   gap: 14px;
   padding: 14px 16px;
-  border: 1px solid #d1d5db;
+  border: 1px solid #D8C8B5;
   border-radius: 10px;
   background: #ffffff;
   color: #374151;
@@ -145,13 +152,13 @@
 }
 
 .nil-deals-answer:hover {
-  border-color: #93c5fd;
-  background: #f8fbff;
+  border-color: #F3D0A6;
+  background: #FFF7ED;
 }
 
 .nil-deals-answer.selected {
-  border-color: #2563eb;
-  background: #eff6ff;
+  border-color: #E84B0B;
+  background: #FFF3EB;
 }
 
 .nil-deals-answer-letter {
@@ -170,8 +177,8 @@
 }
 
 .nil-deals-answer.selected .nil-deals-answer-letter {
-  border-color: #2563eb;
-  background: #2563eb;
+  border-color: #E84B0B;
+  background: #E84B0B;
   color: #ffffff;
 }
 
@@ -195,8 +202,8 @@
 }
 
 .nil-deals-answer.selected .nil-deals-answer-radio {
-  border-color: #2563eb;
-  background: #2563eb;
+  border-color: #E84B0B;
+  background: #E84B0B;
 }
 
 .nil-deals-quiz-navigation {
@@ -205,7 +212,7 @@
   gap: 16px;
   margin-top: 34px;
   padding-top: 24px;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid #D8C8B5;
 }
 
 .nil-deals-quiz-primary,
@@ -219,13 +226,13 @@
 }
 
 .nil-deals-quiz-primary {
-  border: 1px solid #2563eb;
-  background: #2563eb;
-  color: #ffffff;
+  border: 1px solid #E84B0B;
+  background: #ffffff;
+  color: #D9430A;
 }
 
 .nil-deals-quiz-primary:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: #FFF3EB;
 }
 
 .nil-deals-quiz-primary:disabled {
@@ -234,13 +241,13 @@
 }
 
 .nil-deals-quiz-secondary {
-  border: 1px solid #d1d5db;
+  border: 1px solid #E84B0B;
   background: #ffffff;
-  color: #374151;
+  color: #D9430A;
 }
 
 .nil-deals-quiz-secondary:hover:not(:disabled) {
-  background: #f9fafb;
+  background: #FFF3EB;
 }
 
 .nil-deals-quiz-secondary:disabled {
@@ -276,7 +283,7 @@
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #2563eb;
+  color: #E84B0B;
 }
 
 .nil-deals-results-card h2 {
@@ -299,7 +306,7 @@
   padding: 24px;
   margin-bottom: 18px;
   border-radius: 10px;
-  background: #f9fafb;
+  background: #F8F5F0;
 }
 
 .nil-deals-score {
@@ -349,23 +356,23 @@
 }
 
 .nil-deals-results-primary {
-  border: 1px solid #2563eb;
-  background: #2563eb;
-  color: #ffffff;
+  border: 1px solid #E84B0B;
+  background: #ffffff;
+  color: #D9430A;
 }
 
 .nil-deals-results-primary:hover {
-  background: #1d4ed8;
+  background: #FFF3EB;
 }
 
 .nil-deals-results-secondary {
-  border: 1px solid #d1d5db;
+  border: 1px solid #E84B0B;
   background: #ffffff;
-  color: #374151;
+  color: #D9430A;
 }
 
 .nil-deals-results-secondary:hover {
-  background: #f9fafb;
+  background: #FFF3EB;
 }
 
 @media (max-width: 700px) {
@@ -375,7 +382,8 @@
   }
 
   .nil-deals-quiz-back-button {
-    width: 100%;
+    align-self: flex-start;
+    margin-top: 0;
   }
 
   .nil-deals-quiz-content {

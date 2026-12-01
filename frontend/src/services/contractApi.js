@@ -159,9 +159,16 @@ export async function getContractAnalysis(
     );
   }
 
-  const refreshQuery = options.refresh ? '?refresh=true' : '';
+  const searchParams = new URLSearchParams();
+  if (options.refresh) {
+    searchParams.set('refresh', 'true');
+  }
+  if (options.requestId) {
+    searchParams.set('requestId', options.requestId);
+  }
+  const query = searchParams.size ? `?${searchParams.toString()}` : '';
   const response = await fetch(
-    `${API_BASE_URL}/contracts/${contractId}/analysis${refreshQuery}`,
+    `${API_BASE_URL}/contracts/${contractId}/analysis${query}`,
     {
       credentials: 'include',
       headers: {

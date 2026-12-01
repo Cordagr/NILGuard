@@ -174,6 +174,12 @@ const contracts101ButtonText = contracts101ModuleCompleted
     ? 'Resume Module →'
     : 'Start Module →';
 
+const completedModulesCount = [
+  moduleCompleted,
+  nilDealsModuleCompleted,
+  contracts101ModuleCompleted
+].filter(Boolean).length;
+
 return (
     <div className="education-page">
       <header className="education-header">
@@ -202,26 +208,44 @@ return (
 
       <main className="education-content">
         <section className="education-intro">
-          <h2>Learning Modules</h2>
-
-          <p>
-            Choose a module below to start learning. Each module will include
-            lessons followed by a quick assessment.
-          </p>
+          <div className="education-overall-progress">
+            <div className="education-overall-progress-heading">
+              <span>Modules completed</span>
+              <strong>{completedModulesCount} of 3</strong>
+            </div>
+            <div
+              className="education-overall-progress-bar"
+              role="progressbar"
+              aria-label="Modules completed"
+              aria-valuemin={0}
+              aria-valuemax={3}
+              aria-valuenow={completedModulesCount}
+            >
+              <span style={{ width: `${(completedModulesCount / 3) * 100}%` }} />
+            </div>
+          </div>
         </section>
 
         <section className="education-module-grid">
 
           {/* MODULE 1 */}
           <article className="education-module-card">
-            <div className="education-module-icon">
-              <img src={moneyIcon} alt="" />
+            <div className="education-module-card-top">
+              <div className="education-module-icon">
+                <img src={moneyIcon} alt="" />
+              </div>
+              {(moduleCompleted || !hasStartedMoneyBasics) && (
+                <span className={`education-module-status ${moduleCompleted ? 'completed' : 'not-started'}`}>
+                  {moduleCompleted ? 'Completed' : 'Not started'}
+                </span>
+              )}
             </div>
 
             <div className="education-module-content">
               <span className="education-module-label">MODULE 1</span>
 
               <h3>Money Basics & Habits</h3>
+              <span className="education-course-meta">{totalLessons} lessons · Quiz</span>
 
               <p>
                 Learn how to track your cash flow, understand your sources of
@@ -234,26 +258,6 @@ return (
                 <li>Building a personal budget</li>
               </ul>
 
-              {/* Progress */}
-              {hasStartedMoneyBasics && (
-                <div className="education-progress">
-                  <div className="education-progress-header">
-                    <span> Progress </span>
-                    <span>
-                      {completedCount} of {totalLessons} lessons completed
-                    </span>
-                  </div>
-
-                  <div className="education-progress-bar">
-                    <div
-                      className="education-progress-fill"
-                      style={{
-                        width: `${(completedCount / totalLessons) * 100}%`,
-                      }}
-                    />
-                  </div>
-                </div>
-              )}
               {moneyBasicsQuizResult && (
   <div className="education-quiz-result">
     {quizPassed ? (
@@ -282,15 +286,10 @@ return (
   </div>
 )}
 
-{moduleCompleted && (
-  <div className="education-module-complete">
-    ✓ Module Complete
-  </div>
-)}
-
+              <div className="education-module-actions">
               <button
   type="button"
-  className="education-module-button"
+  className="education-module-button education-module-button-secondary"
   onClick={
     moduleCompleted
       ? handleReviewMoneyBasics
@@ -299,19 +298,28 @@ return (
 >
   {moneyBasicsButtonText}
 </button>
+              </div>
             </div>
           </article>
 
           {/* MODULE 2 */}
           <article className="education-module-card">
-            <div className="education-module-icon">
-              <img src={dealIcon} alt="" />
+            <div className="education-module-card-top">
+              <div className="education-module-icon">
+                <img src={dealIcon} alt="" />
+              </div>
+              {(nilDealsModuleCompleted || !nilDealsHasStarted) && (
+                <span className={`education-module-status ${nilDealsModuleCompleted ? 'completed' : 'not-started'}`}>
+                  {nilDealsModuleCompleted ? 'Completed' : 'Not started'}
+                </span>
+              )}
             </div>
 
             <div className="education-module-content">
               <span className="education-module-label">MODULE 2</span>
 
               <h3>NIL Deal Basics & Partnerships</h3>
+              <span className="education-course-meta">{nilDealsTotalLessons} lessons · Quiz</span>
 
               <p>
                 Learn how to approach brands, evaluate NIL opportunities, and
@@ -323,31 +331,6 @@ return (
                 <li>Evaluating NIL offers</li>
                 <li>Managing endorsements</li>
               </ul>
-
-              {nilDealsHasStarted && (
-  <div className="education-progress">
-    <div className="education-progress-header">
-      <span> Progress </span>
-
-      <span>
-        {nilDealsCompletedLessons} of {nilDealsTotalLessons} lessons completed
-      </span>
-    </div>
-
-    <div className="education-progress-bar">
-      <div
-        className="education-progress-fill"
-        style={{
-          width: `${
-            (nilDealsCompletedLessons / nilDealsTotalLessons) * 100
-          }%`,
-        }}
-      />
-    </div>
-  </div>
-)}
-
-              
 
               {nilDealsQuizResult && (
                 <div className="education-quiz-result">
@@ -369,15 +352,10 @@ return (
                 </div>
               )}
 
-              {nilDealsModuleCompleted && (
-                <div className="education-module-complete">
-                  ✓ Module Complete
-                </div>
-              )}
-
+              <div className="education-module-actions">
               <button
   type="button"
-  className="education-module-button"
+  className="education-module-button education-module-button-secondary"
   onClick={
     nilDealsModuleCompleted
       ? handleReviewNILDeals
@@ -386,19 +364,28 @@ return (
 >
   {nilDealsButtonText}
 </button>
+              </div>
             </div>
           </article>
 
           {/* MODULE 3 */}
           <article className="education-module-card">
-            <div className="education-module-icon">
-              <img src={contractIcon} alt="" />
+            <div className="education-module-card-top">
+              <div className="education-module-icon">
+                <img src={contractIcon} alt="" />
+              </div>
+              {(contracts101ModuleCompleted || !contracts101HasStarted) && (
+                <span className={`education-module-status ${contracts101ModuleCompleted ? 'completed' : 'not-started'}`}>
+                  {contracts101ModuleCompleted ? 'Completed' : 'Not started'}
+                </span>
+              )}
             </div>
 
             <div className="education-module-content">
               <span className="education-module-label">MODULE 3</span>
 
               <h3>Contracts 101</h3>
+              <span className="education-course-meta">{contracts101TotalLessons} lessons · Quiz</span>
 
               <p>
                 Understand important contract terms, legal obligations, and
@@ -410,33 +397,6 @@ return (
                 <li>Understanding legal obligations</li>
                 <li>Knowing when to seek professional review</li>
               </ul>
-
-              {contracts101HasStarted && (
-  <div className="education-progress">
-    <div className="education-progress-header">
-      <span> Progress </span>
-
-      <span>
-        {contracts101CompletedLessons} of {contracts101TotalLessons} lessons completed
-      </span>
-    </div>
-
-    <div className="education-progress-bar">
-      <div
-        className="education-progress-fill"
-        style={{
-          width: `${
-            (contracts101CompletedLessons / contracts101TotalLessons) * 100
-          }%`,
-        }}
-      />
-    </div>
-  </div>
-)}
-
-
-
-              
 
               {contracts101QuizResult && (
   <div className="education-quiz-result">
@@ -459,15 +419,10 @@ return (
   </div>
 )}
 
-{contracts101ModuleCompleted && (
-  <div className="education-module-complete">
-    ✓ Module Complete
-  </div>
-)}
-
+<div className="education-module-actions">
 <button
   type="button"
-  className="education-module-button"
+  className="education-module-button education-module-button-secondary"
   onClick={
     contracts101ModuleCompleted
       ? handleReviewContracts101
@@ -476,6 +431,7 @@ return (
 >
   {contracts101ButtonText}
 </button>
+</div>
             </div>
           </article>
 

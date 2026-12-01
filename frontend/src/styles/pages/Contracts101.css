@@ -15,9 +15,10 @@
 }
 
 .contracts101-header-content {
-  width: min(1200px, calc(100% - 4rem));
-  margin: 0 auto;
-  padding: 2rem 0;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 2rem 2.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -48,7 +49,9 @@
 }
 
 .contracts101-back-button {
+  align-self: flex-start;
   flex-shrink: 0;
+  margin: 0;
   border: 1px solid #ccc;
   background: #fff;
   color: #222;
@@ -65,7 +68,7 @@
 /* MAIN CONTENT */
 
 .contracts101-content {
-  width: min(1200px, calc(100% - 4rem));
+  width: min(1600px, calc(100% - 5rem));
   margin: 0 auto;
   padding: 2.5rem 0 4rem;
 }
@@ -484,6 +487,10 @@
     align-items: flex-start;
   }
 
+  .contracts101-back-button {
+    align-self: flex-start;
+  }
+
   .contracts101-content {
     width: calc(100% - 2rem);
     padding-top: 1.5rem;
@@ -523,4 +530,127 @@
   .contract-terms-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.contracts101-page {
+  background: #F5F0E8;
+  color: #181818;
+}
+
+.contracts101-header-content {
+  padding: 2rem 2.5rem;
+}
+
+.contracts101-header .learning-logo-wrap {
+  height: 84px;
+  margin-bottom: 0.25rem;
+}
+
+.contracts101-header {
+  background: #F5F0E8;
+  border-color: #D8C8B5;
+}
+
+.contracts101-header h1 {
+  color: #E84B0B;
+}
+
+.contracts101-back-button {
+  border-color: #D8C8B5;
+  min-height: 38px;
+  color: #181818;
+  padding: 0 14px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.contracts101-back-button:hover {
+  background: #F7F8FA;
+}
+
+.contracts101-content {
+  padding-top: 1.5rem;
+}
+
+.contracts101-sidebar,
+.contracts101-lesson-card,
+.contracts101-footer {
+  border-color: #D8C8B5;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+}
+
+.contracts101-lesson-button:hover {
+  background: #F8F5F0;
+}
+
+.contracts101-lesson-button.active {
+  border-color: #EBC4AF;
+  background: #FFF3EB;
+  color: #181818;
+}
+
+.contracts101-lesson-number {
+  background: #F0E6D8;
+}
+
+.contracts101-lesson-button.active .contracts101-lesson-number,
+.contracts101-progress-fill {
+  background: #E84B0B;
+}
+
+.contracts101-progress-bar {
+  background: #E8DFD3;
+}
+
+.contracts101-lesson-header,
+.contracts101-navigation {
+  border-color: #D8C8B5;
+}
+
+.contracts101-definition-box {
+  border-left-color: #E84B0B;
+  background: #F8F5F0;
+}
+
+.contract-term-card,
+.contract-clause-list,
+.contracts101-checklist {
+  border-color: #D8C8B5;
+}
+
+.contract-clause,
+.contracts101-checklist > div {
+  border-color: #E8DFD3;
+}
+
+.contracts101-checkmark {
+  background: #F0E6D8;
+}
+
+.contracts101-tip {
+  border-color: #F3D0A6;
+  background: #FFF7ED;
+}
+
+.contracts101-primary-button {
+  border: 1px solid #222;
+  background: #222;
+  color: #fff;
+}
+
+.contracts101-primary-button:hover {
+  border-color: #444;
+  background: #444;
+}
+
+.contracts101-secondary-button {
+  border: 1px solid #E84B0B;
+  background: #fff;
+  color: #D9430A;
+}
+
+.contracts101-secondary-button:hover:not(:disabled) {
+  background: #FFF3EB;
 }

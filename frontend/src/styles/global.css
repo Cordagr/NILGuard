@@ -149,20 +149,20 @@ button {
 
 /* ── Learning module header logo (source image has wide padding) ── */
 .learning-logo-wrap {
-  width: 170px;
-  height: 64px;
+  height: 96px;
+  margin-left: -34px;
   margin-bottom: 0.5rem;
-  overflow: hidden;
   display: flex;
   align-items: center;
-  justify-content: center;
 }
 
 .learning-logo {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  transform: scale(2);
+  display: block;
+  width: auto;
+  height: 96px;
+  max-width: none;
+  transform: translateY(8px) scale(2.5);
+  transform-origin: left center;
 }
 
 /* ── Decorative blob behind upload area ── */

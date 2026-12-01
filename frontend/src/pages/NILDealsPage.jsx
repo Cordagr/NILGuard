@@ -393,7 +393,7 @@ function NILDealsPage() {
             className="nil-deals-back-button"
             onClick={handleBackToEducation}
           >
-            ← Education Dashboard
+            ← Back to Dashboard
           </button>
         </div>
       </header>
