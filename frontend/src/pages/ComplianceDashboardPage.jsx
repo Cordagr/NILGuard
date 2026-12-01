@@ -217,6 +217,16 @@ function ComplianceDashboardPage() {
     window.open(getComplianceRequestFileUrl(currentUser, requestId), '_blank', 'noopener,noreferrer');
   };
 
+  const handleOpenReport = (request) => {
+    const searchParams = new URLSearchParams({
+      contractId: request.contractId,
+      fileName: request.contractFileName || 'Selected Contract',
+      mode: 'view',
+      requestId: request.id
+    });
+    navigate(`/contracts/analyze?${searchParams.toString()}`);
+  };
+
   
   const handleReviewRequest = async (requestId, status) => {
     const request = requests.find((item) => item.id === requestId);
@@ -645,6 +655,13 @@ function ComplianceDashboardPage() {
                     <Button
                       type="button"
                       variant="outline"
+                      onClick={() => handleOpenReport(request)}
+                    >
+                      View analysis report
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
                       className="compliance-open-pdf-button"
                       onClick={() => handleOpenDocument(request.id)}
                     >
@@ -762,6 +779,13 @@ function ComplianceDashboardPage() {
                     </div>
                   )}
                   <div className="contract-action-row">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => handleOpenReport(request)}
+                    >
+                      View analysis report
+                    </Button>
                     <Button
                       type="button"
                       variant="outline"

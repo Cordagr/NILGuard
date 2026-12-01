@@ -228,7 +228,7 @@ function MoneyBasicsQuizPage() {
               className="money-quiz-back-button"
               onClick={handleBackToEducation}
             >
-              ← Education Dashboard
+              ← Back to Dashboard
             </button>
 
           </div>
@@ -326,7 +326,7 @@ function MoneyBasicsQuizPage() {
             className="money-quiz-back-button"
             onClick={handleBackToEducation}
           >
-            ← Education Dashboard
+            ← Back to Dashboard
           </button>
 
         </div>

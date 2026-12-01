@@ -498,7 +498,7 @@ function MoneyBasicsPage() {
             className="money-back-button"
             onClick={handleBackToEducation}
           >
-            ← Education Dashboard
+            ← Back to Dashboard
           </button>
 
         </div>

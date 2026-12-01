@@ -15,9 +15,10 @@
 }
 
 .nil-deals-header-content {
-  width: min(1200px, calc(100% - 4rem));
-  margin: 0 auto;
-  padding: 2rem 0;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 2rem 2.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -48,7 +49,9 @@
 }
 
 .nil-deals-back-button {
+  align-self: flex-start;
   flex-shrink: 0;
+  margin: 0;
   border: 1px solid #ccc;
   background: #fff;
   color: #222;
@@ -65,7 +68,7 @@
 /* MAIN CONTENT */
 
 .nil-deals-content {
-  width: min(1200px, calc(100% - 4rem));
+  width: min(1600px, calc(100% - 5rem));
   margin: 0 auto;
   padding: 2.5rem 0 4rem;
 }
@@ -538,6 +541,10 @@
     align-items: flex-start;
   }
 
+  .nil-deals-back-button {
+    align-self: flex-start;
+  }
+
   .nil-deals-content {
     width: calc(100% - 2rem);
     padding-top: 1.5rem;
@@ -573,4 +580,128 @@
   .nil-info-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.nil-deals-page {
+  background: #F5F0E8;
+  color: #181818;
+}
+
+.nil-deals-header-content {
+  padding: 2rem 2.5rem;
+}
+
+.nil-deals-header .learning-logo-wrap {
+  height: 84px;
+  margin-bottom: 0.25rem;
+}
+
+.nil-deals-header {
+  background: #F5F0E8;
+  border-color: #D8C8B5;
+}
+
+.nil-deals-header h1 {
+  color: #E84B0B;
+}
+
+.nil-deals-back-button {
+  border-color: #D8C8B5;
+  min-height: 38px;
+  color: #181818;
+  padding: 0 14px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.nil-deals-back-button:hover {
+  background: #F7F8FA;
+}
+
+.nil-deals-content {
+  padding-top: 1.5rem;
+}
+
+.nil-deals-progress-section,
+.nil-deals-sidebar,
+.nil-deals-lesson-card,
+.nil-deals-footer {
+  border-color: #D8C8B5;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+}
+
+.nil-deals-progress-bar {
+  background: #E8DFD3;
+}
+
+.nil-deals-progress-fill,
+.nil-deals-lesson-button.active .nil-deals-lesson-number {
+  background: #E84B0B;
+}
+
+.nil-deals-lesson-button:hover {
+  background: #F8F5F0;
+}
+
+.nil-deals-lesson-button.active {
+  border-color: #EBC4AF;
+  background: #FFF3EB;
+  color: #181818;
+}
+
+.nil-deals-lesson-number {
+  background: #F0E6D8;
+}
+
+.nil-deals-lesson-heading,
+.nil-deals-navigation {
+  border-color: #D8C8B5;
+}
+
+.nil-example-box {
+  border-left-color: #E84B0B;
+  background: #F8F5F0;
+}
+
+.nil-info-item,
+.nil-checklist-box {
+  border-color: #D8C8B5;
+}
+
+.nil-warning-box {
+  border-color: #F3D0A6;
+  border-left-color: #E84B0B;
+  background: #FFF7ED;
+}
+
+.nil-checklist-box > strong,
+.nil-checklist-box li {
+  border-color: #E8DFD3;
+}
+
+.nil-checklist-box li::before {
+  background: #F0E6D8;
+}
+
+.nil-deals-primary-button {
+  border: 1px solid #222;
+  background: #222;
+  color: #fff;
+}
+
+.nil-deals-primary-button:hover {
+  border-color: #444;
+  background: #444;
+}
+
+.nil-deals-secondary-button {
+  border: 1px solid #E84B0B;
+  background: #fff;
+  color: #D9430A;
+}
+
+.nil-deals-secondary-button:hover:not(:disabled) {
+  background: #FFF3EB;
 }

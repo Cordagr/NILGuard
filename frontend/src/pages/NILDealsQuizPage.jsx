@@ -196,7 +196,7 @@ function NILDealsQuizPage() {
               className="nil-deals-quiz-back-button"
               onClick={handleBackToEducation}
             >
-              ← Education Dashboard
+              ← Back to Dashboard
             </button>
 
           </div>

@@ -8,6 +8,7 @@ import 'react-pdf/dist/Page/TextLayer.css';
 import '../styles/pages/ContractAnalysis.css';
 import '../styles/pages/StudentDashboard.css';
 import { getContractAnalysis, getContractFileUrl } from '../services/contractApi';
+import { getComplianceRequestFileUrl } from '../services/complianceApi';
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   'pdfjs-dist/build/pdf.worker.min.mjs',
@@ -60,6 +61,12 @@ function getSeverityLabel(severity) {
   return 'Info';
 }
 
+function formatFindingCategory(category) {
+  return String(category || '')
+    .replace(/_/g, ' ')
+    .replace(/\bncaa\b/gi, 'NCAA');
+}
+
 function escapeRegExp(value) {
   return String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -84,39 +91,6 @@ function getHighlightTokens(finding) {
   return [...new Set(findingTokens)].sort((left, right) => right.length - left.length);
 }
 
-function renderHighlightedText(text, tokens, emptyText) {
-  const content = String(text || '').trim();
-
-  if (!content) {
-    return <p className="analysis-highlighted-copy">{emptyText}</p>;
-  }
-
-  if (!tokens.length) {
-    return <p className="analysis-highlighted-copy">{content}</p>;
-  }
-
-  const matcher = new RegExp(`(${tokens.map(escapeRegExp).join('|')})`, 'gi');
-  const parts = content.split(matcher).filter(Boolean);
-
-  return (
-    <p className="analysis-highlighted-copy">
-      {parts.map((part, index) => {
-        const isHighlighted = tokens.some((token) => token.toLowerCase() === part.toLowerCase());
-
-        if (isHighlighted) {
-          return (
-            <mark key={`${part}-${index}`} className="analysis-inline-highlight">
-              {part}
-            </mark>
-          );
-        }
-
-        return <React.Fragment key={`${part}-${index}`}>{part}</React.Fragment>;
-      })}
-    </p>
-  );
-}
-
 function renderPdfHighlightedText(text, tokens) {
   const content = String(text || '');
 
@@ -124,13 +98,19 @@ function renderPdfHighlightedText(text, tokens) {
     return escapeHtml(content);
   }
 
-  const matcher = new RegExp(`(${tokens.map(escapeRegExp).join('|')})`, 'gi');
+  const phrasePatterns = tokens.map((phrase) =>
+    phrase
+      .split(/\s+/)
+      .map(escapeRegExp)
+      .join('\\W+')
+  );
+  const phrasePattern = `\\b(?:${phrasePatterns.join('|')})\\b`;
+  const matcher = new RegExp(`(${phrasePattern})`, 'gi');
+  const exactPhraseMatcher = new RegExp(`^${phrasePattern}$`, 'i');
   const parts = content.split(matcher).filter(Boolean);
 
   return parts.map((part) => {
-    const isHighlighted = tokens.some((token) => token.toLowerCase() === part.toLowerCase());
-
-    if (isHighlighted) {
+    if (exactPhraseMatcher.test(part)) {
       return `<mark class="analysis-pdf-highlight">${escapeHtml(part)}</mark>`;
     }
 
@@ -148,18 +128,24 @@ function getEvidenceQuote(finding) {
 
 function getPdfHighlightTokens(finding) {
   const quote = getEvidenceQuote(finding);
-  const commonWords = new Set([
-    'about', 'after', 'also', 'been', 'between', 'from', 'have', 'into',
-    'must', 'shall', 'that', 'their', 'there', 'these', 'this', 'those',
-    'under', 'were', 'will', 'with', 'would'
-  ]);
-  const words = quote.match(/[A-Za-z0-9][A-Za-z0-9'’-]*/g) || [];
+  const words = quote.match(/[A-Za-z0-9]+/g) || [];
 
-  return [...new Set(words
-    .filter((word) => word.length >= 4 && !commonWords.has(word.toLowerCase()))
-    .map((word) => word.trim()))]
+  if (words.length < 4) {
+    return [];
+  }
+
+  const phrases = [];
+  for (let index = 0; index < words.length; index += 4) {
+    phrases.push(words.slice(index, index + 4));
+  }
+
+  if (phrases.length > 1 && phrases[phrases.length - 1].length < 3) {
+    phrases[phrases.length - 2].push(...phrases.pop());
+  }
+
+  return phrases
     .slice(0, 12)
-    .sort((left, right) => right.length - left.length);
+    .map((phrase) => phrase.join(' '));
 }
 
 function ContractAnalysisPage() {
@@ -170,8 +156,11 @@ function ContractAnalysisPage() {
   const contractId = searchParams.get('contractId') || '';
   const fileName = searchParams.get('fileName') || 'Selected Contract';
   const mode = searchParams.get('mode') || 'analyze';
+  const requestId = searchParams.get('requestId') || '';
   const [analysis, setAnalysis] = useState(null);
   const [contract, setContract] = useState(null);
+  const [review, setReview] = useState(null);
+  const [reportError, setReportError] = useState('');
   const [findings, setFindings] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
@@ -188,7 +177,7 @@ function ContractAnalysisPage() {
   const [pdfLoadError, setPdfLoadError] = useState('');
   const [pdfZoom, setPdfZoom] = useState(1);
   const [pdfContainerWidth, setPdfContainerWidth] = useState(540);
-  const requestIdRef = useRef(0);
+  const loadSequenceRef = useRef(0);
   const pdfContainerRef = useRef(null);
 
   const loadAnalysis = useCallback(async ({ refresh = false } = {}) => {
@@ -203,8 +192,8 @@ function ContractAnalysisPage() {
       return;
     }
 
-    const requestId = requestIdRef.current + 1;
-    requestIdRef.current = requestId;
+    const loadSequence = loadSequenceRef.current + 1;
+    loadSequenceRef.current = loadSequence;
     const startedAt = Date.now();
 
     if (refresh) {
@@ -222,10 +211,10 @@ function ContractAnalysisPage() {
       const response = await getContractAnalysis(
         { id: currentUserId },
         contractId,
-        { refresh }
+        { refresh, requestId }
       );
 
-      if (requestIdRef.current !== requestId) {
+      if (loadSequenceRef.current !== loadSequence) {
         return;
       }
 
@@ -238,6 +227,7 @@ function ContractAnalysisPage() {
 
       setAnalysis(nextAnalysis);
       setContract(response.contract || null);
+      setReview(response.review || null);
       setFindings(resolvedFindings);
       setAiStatus(response.aiStatus || 'unavailable');
       setAiMessage(response.aiMessage || '');
@@ -262,7 +252,7 @@ function ContractAnalysisPage() {
         setSelectedAiFindingId('');
       }
     } catch (error) {
-      if (requestIdRef.current !== requestId) {
+      if (loadSequenceRef.current !== loadSequence) {
         return;
       }
 
@@ -281,7 +271,7 @@ function ContractAnalysisPage() {
         setAiMessage(message);
       }
     } finally {
-      if (requestIdRef.current === requestId) {
+      if (loadSequenceRef.current === loadSequence) {
         setElapsedSeconds(Math.floor((Date.now() - startedAt) / 1000));
         setRequestStartedAt(null);
         if (refresh) {
@@ -291,7 +281,7 @@ function ContractAnalysisPage() {
         }
       }
     }
-  }, [contractId, currentUserId, navigate]);
+  }, [contractId, currentUserId, navigate, requestId]);
 
   useEffect(() => {
     if (!currentUserId) {
@@ -308,7 +298,7 @@ function ContractAnalysisPage() {
     loadAnalysis();
 
     return () => {
-      requestIdRef.current += 1;
+      loadSequenceRef.current += 1;
     };
   }, [contractId, currentUserId, loadAnalysis, navigate]);
 
@@ -338,20 +328,6 @@ function ContractAnalysisPage() {
     observer.observe(container);
     return () => observer.disconnect();
   }, []);
-
-  const pageCopy = useMemo(() => {
-    if (mode === 'view') {
-      return {
-        title: 'Saved Contract Analysis',
-        description: 'Review the latest NCAA division, school, and state regulation checkpoints generated for this contract.'
-      };
-    }
-
-    return {
-      title: 'Contract Analysis',
-      description: 'NILGuard screens the agreement against NCAA division safeguards, school context, and configured state-level review profiles.'
-    };
-  }, [mode]);
 
   const selectedFinding = useMemo(() => {
     // Keep the current finding visible.
@@ -397,8 +373,13 @@ function ContractAnalysisPage() {
   };
 
   const highlightTokens = useMemo(() => getHighlightTokens(selectedFinding), [selectedFinding]);
+  const effectiveRequestId = requestId || review?.requestId || '';
   const contractFileUrl = currentUserId && contractId
-    ? getContractFileUrl({ id: currentUserId }, contractId)
+    ? currentUser?.role === 'compliance'
+      ? effectiveRequestId
+        ? getComplianceRequestFileUrl({ id: currentUserId }, effectiveRequestId)
+        : ''
+      : getContractFileUrl({ id: currentUserId }, contractId)
     : '';
   const pdfDevicePixelRatio = typeof window !== 'undefined' ? Math.max(window.devicePixelRatio || 1, 2) : 2;
   const pdfPageWidth = Math.round(Math.min(pdfContainerWidth, 760) * pdfZoom);
@@ -418,13 +399,6 @@ function ContractAnalysisPage() {
     setPdfLoadError('');
   }, [contractFileUrl]);
 
-  const sortedFindings = [...findings].sort((a, b) => {
-    if (a.status === b.status) return 0;
-    if (a.status === 'flagged') return -1;
-    if (b.status === 'flagged') return 1;
-    return 0;
-  });
-
   const PANEL_PADDING = '1.2rem';
   const TITLE_STYLE = { margin: 0, marginBottom: 10, fontSize: 22 };
   const displayedStatus = isAiBusy ? 'Review in progress' : getAiStatusLabel(aiStatus);
@@ -440,18 +414,221 @@ function ContractAnalysisPage() {
     return counts;
   }, {});
 
+  const handleDownloadReport = async () => {
+    setReportError('');
+    let jsPDF;
+    try {
+      ({ jsPDF } = await import('jspdf'));
+    } catch (error) {
+      console.error('[NILGuard] Could not load the PDF report generator', error);
+      setReportError('The PDF report could not be prepared. Please try again.');
+      return;
+    }
+
+    const pdf = new jsPDF();
+    const margin = 18;
+    const contentWidth = 174;
+    const lineHeight = 5;
+    let y = 20;
+
+    const reportText = (value) => String(value ?? 'Not provided')
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[“”]/g, '"')
+      .replace(/[‘’]/g, "'")
+      .replace(/[–—]/g, '-')
+      .replace(/[^\x20-\x7E]/g, ' ');
+
+    const addText = (value, { fontSize = 10, bold = false, indent = 0, after = 3 } = {}) => {
+      pdf.setFont('helvetica', bold ? 'bold' : 'normal');
+      pdf.setFontSize(fontSize);
+      const lines = pdf.splitTextToSize(reportText(value), contentWidth - indent);
+      lines.forEach((line) => {
+        if (y + lineHeight > 280) {
+          pdf.addPage();
+          y = 20;
+        }
+        pdf.text(line, margin + indent, y);
+        y += lineHeight;
+      });
+      y += after;
+    };
+
+    const addSection = (title) => {
+      y += 2;
+      addText(title, { fontSize: 13, bold: true, after: 2 });
+    };
+
+    const conditions = review?.guidelines || [];
+    const reportStudentName = review?.studentName ||
+      analysis?.agreementMetadata?.athleteName ||
+      (currentUser?.role === 'student'
+        ? [currentUser.firstName, currentUser.lastName].filter(Boolean).join(' ') || currentUser.name
+        : '');
+    const reportSchool =
+      analysis?.agreementMetadata?.school ||
+      contract?.school ||
+      review?.studentSchool ||
+      metrics.school ||
+      currentUser?.school ||
+      'Not provided';
+    const contractAthleteEmail = analysis?.agreementMetadata?.athleteEmail || '';
+    const reportDivision =
+      contract?.ncaaDivision || metrics.division || review?.studentDivision || 'Not provided';
+    const aiSeveritySummary =
+      `High ${aiSeverityCounts.high || 0}, Medium ${aiSeverityCounts.medium || 0}, Low ${aiSeverityCounts.low || 0}`;
+    const nextSteps = !review
+      ? 'This contract has not been submitted for compliance review. Submit it to a compliance officer to receive a formal decision.'
+      : review.status === 'pending'
+        ? 'Compliance review is pending. Follow up with the assigned compliance officer for a final decision and complete any conditions marked as needing changes by their deadlines.'
+      : review.status === 'accepted'
+        ? 'The contract was accepted. Complete any listed conditions by their deadlines and keep the approval with the agreement.'
+        : 'The contract was rejected. Review the rejection reason and condition feedback, make the requested changes, and resubmit for review.';
+
+    addText('NILGuard Contract Analysis Report', { fontSize: 18, bold: true, after: 1 });
+    addText(`Report generated: ${formatDateTime(new Date())}`);
+    addText(`Contract: ${contract?.fileName || fileName}`, { bold: true });
+    addText(`Contract ID: ${contractId}`);
+    addText(`Student: ${reportStudentName || 'Name not provided'}`);
+    if (contractAthleteEmail) addText(`Athlete email in contract: ${contractAthleteEmail}`);
+    if (review?.studentEmail && review.studentEmail !== contractAthleteEmail) {
+      addText(`Student account email: ${review.studentEmail}`);
+    }
+    addText(`School: ${reportSchool}`);
+    addText(`Division: ${reportDivision}`);
+
+    addSection('Executive Summary');
+    addText(aiAnalysis?.executiveSummary || analysis?.summary?.executiveSummary || 'No executive summary is available.');
+    addText(`AI review status: ${getAiStatusLabel(aiStatus)}`);
+    addText(`Overall AI risk: ${aiAnalysis?.overallRisk ? getSeverityLabel(aiAnalysis.overallRisk) : 'Not available'}`);
+    addText(`AI finding severity counts: ${aiSeveritySummary}`);
+    addText(`Rule-based screening: ${metrics.contractScreeningPassed === false ? 'Document not identified as a contract' : `${metrics.flaggedFindingCount} flagged, ${metrics.passedCheckpointCount} passed`}`);
+
+    addSection('AI Findings');
+    if (!aiFindings.length) {
+      addText('No AI findings are available.');
+    } else {
+      aiFindings.forEach((finding, index) => {
+        addText(`${index + 1}. ${finding.title || 'Untitled finding'} (${getSeverityLabel(finding.severity)} risk)`, { bold: true });
+        if (finding.summary) addText(finding.summary, { indent: 4 });
+        const quote = getEvidenceQuote(finding);
+        if (quote) addText(`Supporting contract excerpt: "${quote}"`, { indent: 4 });
+        if (finding.recommendation) addText(`Suggested next step: ${finding.recommendation}`, { indent: 4 });
+      });
+    }
+
+    addSection('Rule-Based Findings');
+    addText('These checks confirm whether selected topics appear in the contract text. A pass is not an AI risk rating or a compliance decision.');
+    if (!findings.length) {
+      addText('No rule-based findings are available.');
+    } else {
+      findings.forEach((finding, index) => {
+        const status = finding.status === 'pass'
+          ? 'Pass'
+          : `${getSeverityLabel(finding.severity)} risk; Flagged`;
+        addText(`${index + 1}. ${finding.title || 'Untitled finding'} - ${status}`, { bold: true });
+        if (finding.summary) addText(finding.summary, { indent: 4 });
+        (finding.references || []).forEach((reference) => {
+          if (reference.label) addText(reference.label, { bold: true, indent: 4 });
+          if (reference.excerpt) addText(`Supporting excerpt: "${reference.excerpt}"`, { indent: 4 });
+        });
+      });
+    }
+
+    addSection('Compliance Review');
+    addText(`Review status: ${review?.status || 'Not submitted for compliance review'}`, { bold: true });
+    if (review?.assignedComplianceEmail) addText(`Assigned reviewer: ${review.assignedComplianceEmail}`);
+    if (review?.submittedAt) addText(`Submitted: ${formatDateTime(review.submittedAt)}`);
+    if (review?.reviewDueAt) addText(`Review due: ${formatDateTime(review.reviewDueAt)}`);
+    if (review?.reviewedAt) addText(`Decision date: ${formatDateTime(review.reviewedAt)}`);
+    if (review?.reviewerEmail) addText(`Reviewed by: ${review.reviewerEmail}`);
+    if (review?.rejectionReason) addText(`Rejection reason: ${review.rejectionReason}`);
+    if (conditions.length) {
+      addText('Conditions and review status:', { bold: true });
+      conditions.forEach((condition, index) => {
+        addText(`${index + 1}. ${condition.title || 'Untitled condition'} - ${String(condition.decision || 'pending').replace(/_/g, ' ')}`, { indent: 4 });
+        if (condition.summary) addText(condition.summary, { indent: 8 });
+        if (condition.dueAt) addText(`Deadline: ${formatDateTime(condition.dueAt)}`, { indent: 8 });
+        if (condition.feedback) addText(`Officer feedback: ${condition.feedback}`, { indent: 8 });
+      });
+    } else {
+      addText('No review conditions are recorded.');
+    }
+    (review?.reviewHistory || []).forEach((entry) => {
+      addText(`Prior decision: ${entry.outcome || 'Not available'}${entry.reviewedAt ? ` on ${formatDateTime(entry.reviewedAt)}` : ''}${entry.reviewerEmail ? ` by ${entry.reviewerEmail}` : ''}`);
+      if (entry.rejectionReason) addText(`Prior rejection reason: ${entry.rejectionReason}`, { indent: 4 });
+    });
+
+    addSection('Next Steps');
+    addText(nextSteps);
+    if (review?.status === 'pending' && conditions.some((condition) => condition.decision === 'needs_changes')) {
+      addText('At least one condition is marked as needing changes. Review its feedback and deadline with the compliance officer.');
+    }
+    addText('Informational screening only; not legal advice or a final compliance decision.');
+
+    const pageCount = pdf.internal.getNumberOfPages();
+    for (let page = 1; page <= pageCount; page += 1) {
+      pdf.setPage(page);
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(8);
+      pdf.text(`NILGuard | Page ${page} of ${pageCount}`, margin, 289);
+    }
+    const safeName = reportText(contract?.fileName || fileName)
+      .replace(/\.pdf$/i, '')
+      .replace(/[^A-Za-z0-9_-]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'contract';
+    pdf.save(`${safeName}-analysis-report.pdf`);
+  };
+
+  const backToDashboard = currentUser?.role === 'compliance'
+    ? '/dashboard/compliance'
+    : currentUser?.role === 'student'
+      ? '/dashboard/student'
+      : '/contracts';
+  const backLinkLabel = currentUser?.role === 'compliance'
+    ? 'Back to Compliance Dashboard'
+    : currentUser?.role === 'student'
+      ? 'Back to Student Dashboard'
+      : 'Back to Contracts';
+
   return (
     <div className="analysis-container" style={{ padding: '0.5em 0.2em', minHeight: '100vh' }}>
-      <div className="analysis-back-row contract-action-row" style={{ marginBottom: 0 }}>
-        <Link to="/dashboard/student" className="analysis-exit-link">
-          Back to Student Dashboard
-        </Link>
-      </div>
-
       <header className="analysis-header">
-        <h1>{pageCopy.title}</h1>
-        <p>{pageCopy.description}</p>
+        <h1>Contract Analysis Report</h1>
+        <Link
+          to={backToDashboard}
+          className="analysis-exit-link analysis-header-exit-link"
+          style={{ position: 'fixed', top: '12px', right: '16px', left: 'auto', zIndex: 1000 }}
+        >
+          {backLinkLabel}
+        </Link>
       </header>
+
+      {reportError && (
+        <div className="analysis-report-error">
+          <ToastMessage message={reportError} variant="error" title="Report download failed" />
+        </div>
+      )}
+
+      {review && (
+        <section className="analysis-review-status" aria-label="Compliance review status">
+          <div>
+            <span className="analysis-ai-eyebrow">Compliance review</span>
+            <h2>{review.status || 'Review status unavailable'}</h2>
+          </div>
+          <div>
+            <strong>Assigned reviewer</strong>
+            <span>{review.assignedComplianceEmail || 'Not assigned'}</span>
+          </div>
+          <div>
+            <strong>Conditions</strong>
+            <span>{review.guidelines?.length || 0}</span>
+          </div>
+          {review.rejectionReason && (
+            <p><strong>Rejection reason:</strong> {review.rejectionReason}</p>
+          )}
+        </section>
+      )}
 
       <main className="analysis-grid analysis-report-grid">
         <section className="analysis-results analysis-results-column">
@@ -461,7 +638,6 @@ function ContractAnalysisPage() {
                 <div>
                   <span className="analysis-ai-eyebrow">AI-assisted contract review</span>
                   <h2 id="ai-review-heading">AI Contract Review</h2>
-                  <p>Review the model's findings and evidence before making a compliance decision.</p>
                 </div>
                 <span className={`analysis-ai-status ${displayedStatusClass}`} aria-live="polite">
                   {displayedStatus}
@@ -520,7 +696,6 @@ function ContractAnalysisPage() {
 
                   <div className="analysis-ai-findings-heading">
                     <h3>AI Findings</h3>
-                    <span>Select a finding to highlight matching words in the PDF.</span>
                   </div>
 
                   {aiFindings.length === 0 ? (
@@ -545,7 +720,7 @@ function ContractAnalysisPage() {
                               <span className={`risk-badge ${finding.severity || 'medium'}`}>
                                 {getSeverityLabel(finding.severity)} risk
                               </span>
-                              {finding.category && <span className="analysis-ai-category">{finding.category.replace(/_/g, ' ')}</span>}
+                              {finding.category && <span className="analysis-ai-category">{formatFindingCategory(finding.category)}</span>}
                               {finding.rubricId && <span className="analysis-ai-rubric">{finding.rubricId}</span>}
                             </span>
                             <strong className="analysis-ai-finding-title">{finding.title}</strong>
@@ -576,7 +751,6 @@ function ContractAnalysisPage() {
                     >
                       Run fresh AI review
                     </button>
-                    <span>This sends the agreement for a new AI review.</span>
                   </div>
                 </>
               ) : (
@@ -594,71 +768,6 @@ function ContractAnalysisPage() {
               </p>
             </section>
 
-            <details className="analysis-legacy-checks">
-              <summary>
-                <span>
-                  <strong>Existing Compliance Checks</strong>
-                  <small>Rule-based screening, separate from the AI review</small>
-                </span>
-                {!isLoading && !errorMessage && (
-                  <span className="analysis-legacy-counts">{flaggedCount} flagged · {passedCount} passed</span>
-                )}
-              </summary>
-
-              {isLoading ? (
-                <div className="analysis-ai-empty">Loading the existing compliance checks…</div>
-              ) : errorMessage ? null : (
-                <div className="analysis-legacy-content">
-                  <div className="analysis-legacy-metrics">
-                    <div><span>Rule risk score</span><strong>{metrics.riskScore}</strong></div>
-                    <div><span>Flagged</span><strong>{metrics.flaggedFindingCount}</strong></div>
-                    <div><span>Passed</span><strong>{metrics.passedCheckpointCount}</strong></div>
-                    <div><span>Last accessed</span><strong>{contract?.lastAccessedAt ? formatDateTime(contract.lastAccessedAt) : 'N/A'}</strong></div>
-                    <div><span>Uploaded</span><strong>{contract?.createdAt ? formatDateTime(contract.createdAt) : 'N/A'}</strong></div>
-                  </div>
-
-                  <p className="analysis-legacy-note">
-                    These checks look for rule-related terms in the extracted text. They are not the AI findings or a legal conclusion.
-                  </p>
-
-                  <div className="analysis-findings-list">
-                    {sortedFindings.length === 0 && (
-                      <div className="analysis-ai-empty">No rule-based checks were returned.</div>
-                    )}
-                    {sortedFindings.map((finding) => (
-                      <article
-                        key={finding.id}
-                        className={`analysis-finding-card ${finding.severity}`}
-                      >
-                        <div className="analysis-finding-header">
-                          <span className={`risk-badge ${finding.severity}`}>{getSeverityLabel(finding.severity)}</span>
-                          <span className={`analysis-status-pill ${finding.status}`}>
-                            {finding.status === 'pass' ? 'Pass' : 'Flagged'}
-                          </span>
-                        </div>
-                        <strong>{finding.title}</strong>
-                        <p>{finding.summary}</p>
-                        {finding.references?.length > 0 && (
-                          <div className="analysis-legacy-reference">
-                            <strong>Reference Trail</strong>
-                            {finding.references.map((reference, index) => (
-                              <div key={reference.id || `${finding.id}-${index}`}>
-                                {reference.label && <b>{reference.label}</b>}
-                                {renderHighlightedText(
-                                  reference.excerpt,
-                                  getHighlightTokens({ matchedTerms: finding.matchedTerms, references: [reference] }),
-                                  'No reference excerpt available.'
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </article>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </details>
           </div>
         </section>
 
@@ -683,6 +792,14 @@ function ContractAnalysisPage() {
                 aria-label="Zoom in"
               >+</button>
               <button className="analysis-pdf-reset-button small" onClick={() => setPdfZoom(1)}>Reset</button>
+              <button
+                type="button"
+                className="analysis-report-download-button"
+                onClick={handleDownloadReport}
+                disabled={isLoading || Boolean(errorMessage) || !contract}
+              >
+                Download PDF report
+              </button>
             </div>
           </div>
 

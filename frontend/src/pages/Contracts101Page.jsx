@@ -280,7 +280,7 @@ function Contracts101Page() {
             className="contracts101-back-button"
             onClick={() => navigate('/student/education')}
           >
-            ← Education Dashboard
+            ← Back to Dashboard
           </button>
         </div>
       </header>

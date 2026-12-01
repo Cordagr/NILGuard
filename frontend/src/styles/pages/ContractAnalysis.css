@@ -81,11 +81,89 @@
   outline-offset: 2px;
 }
 
-/* ── Page header ── */
-.analysis-header {
+.analysis-report-download-button {
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid #ff4d00;
+  border-radius: 4px;
+  background: #ff4d00;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.analysis-report-download-button:hover:not(:disabled) {
+  border-color: #d94100;
+  background: #d94100;
+}
+
+.analysis-report-download-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.analysis-report-download-button:focus-visible {
+  outline: 3px solid rgba(255, 77, 0, 0.35);
+  outline-offset: 2px;
+}
+
+.analysis-review-status {
+  display: grid;
+  grid-template-columns: max-content max-content max-content;
+  gap: 0.5rem 3rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #eadfd4;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.analysis-review-status h2 {
+  margin: 0.2rem 0 0;
+  color: #666;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.analysis-review-status > div:not(:first-child) {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.analysis-review-status > div strong,
+.analysis-review-status > div .analysis-ai-eyebrow,
+.analysis-review-status > p strong {
+  color: #333;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.analysis-review-status > div span {
+  color: #666;
+  overflow-wrap: anywhere;
+}
+
+.analysis-review-status > p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #666;
+  line-height: 1.45;
+}
+
+/* ── Page header ── */
+.analysis-header {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
   padding: 0.25rem 1.25rem;
   background: transparent;
@@ -95,6 +173,7 @@
 }
 
 .analysis-header h1 {
+  width: 100%;
   font-family: 'Inter', Arial, sans-serif;
   font-size: 2rem;
   font-weight: 700;
@@ -103,15 +182,14 @@
   color: #181818;
   margin: 0;
   line-height: 1.2;
-  text-align: left;
+  text-align: center;
 }
 
-.analysis-header p {
-  text-align: left;
-  font-size: 0.98rem;
-  margin: 0.7rem 0 0;
-  max-width: 720px;
-  color: #666;
+.analysis-header-exit-link {
+  position: fixed;
+  z-index: 1000;
+  top: 0.75rem;
+  right: 1.25rem;
 }
 
 /* ── Two-column grid ── */
@@ -270,7 +348,7 @@
 .analysis-status-pill {
   display: inline-block;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: 6px;
   font-size: 0.82rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -355,7 +433,7 @@
 
 .analysis-panel {
   padding: 1.2rem;
-  border-radius: 8px;
+  border-radius: 6px;
   background: #fff;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
 }
@@ -367,7 +445,7 @@
   height: 90vh;
   overflow: auto;
   padding: 1.2rem;
-  border-radius: 8px;
+  border-radius: 6px;
   background: #fff;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
 }
@@ -402,18 +480,10 @@
   text-transform: uppercase;
 }
 
-.analysis-ai-heading p,
-.analysis-ai-findings-heading span {
-  margin: 0;
-  color: #666;
-  font-size: 0.9rem;
-  line-height: 1.45;
-}
-
 .analysis-ai-status {
   flex: 0 0 auto;
   padding: 0.35rem 0.65rem;
-  border-radius: 999px;
+  border-radius: 6px;
   background: #f0f0f0;
   color: #555;
   font-size: 0.76rem;
@@ -498,7 +568,7 @@
   min-height: 2.5rem;
   padding: 0.55rem 0.9rem;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: #ff4d00;
   color: #fff;
   cursor: pointer;
@@ -518,11 +588,9 @@
 }
 
 .analysis-ai-summary {
-  margin-top: 1rem;
-  padding: 1rem;
-  border-left: 4px solid #ff4d00;
-  border-radius: 6px;
-  background: #fff7f1;
+  margin-top: 0.9rem;
+  padding: 0 0 0 0.85rem;
+  border-left: 2px solid #ff4d00;
 }
 
 .analysis-ai-summary-heading {
@@ -535,7 +603,7 @@
 }
 
 .analysis-ai-summary > p {
-  margin: 0.65rem 0;
+  margin: 0.55rem 0;
   color: #333;
   line-height: 1.55;
   white-space: pre-line;
@@ -545,6 +613,9 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
+  margin-top: 0.7rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid #e8e4df;
   color: #777;
   font-size: 0.78rem;
 }
@@ -552,44 +623,53 @@
 .analysis-ai-counts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin: 0.85rem 0 1.15rem;
+  gap: 0;
+  margin: 0.9rem 0 1.15rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid #e8e4df;
+  border-bottom: 1px solid #e8e4df;
 }
 
 .analysis-ai-counts > div {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.1rem;
-  padding: 0.55rem 0.35rem;
-  border: 1px solid #eee6df;
-  border-radius: 6px;
-  background: #fff;
+  align-items: flex-start;
+  gap: 0.15rem;
+  padding: 0.15rem 0.7rem;
+  border-right: 1px solid #e8e4df;
+}
+
+.analysis-ai-counts > div:first-child {
+  padding-left: 0;
+}
+
+.analysis-ai-counts > div:last-child {
+  padding-right: 0;
+  border-right: 0;
 }
 
 .analysis-ai-counts strong {
   color: #181818;
-  font-size: 1.1rem;
+  font-size: 1.25rem;
+  line-height: 1;
 }
 
 .analysis-ai-counts span {
   color: #777;
   font-size: 0.72rem;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .analysis-ai-findings-heading {
   align-items: baseline;
+  justify-content: flex-start;
   margin-bottom: 0.6rem;
 }
 
 .analysis-ai-findings-heading h3 {
   margin: 0;
   font-size: 1.4rem;
-}
-
-.analysis-ai-findings-heading span {
-  text-align: right;
 }
 
 .analysis-ai-findings-list {
@@ -607,7 +687,7 @@
   padding: 0.85rem;
   border: 1px solid #e8e4df;
   border-left: 4px solid #b9b9b9;
-  border-radius: 7px;
+  border-radius: 5px;
   background: #fff;
   color: #222;
   cursor: pointer;
@@ -620,10 +700,15 @@
 .analysis-ai-finding.medium { border-left-color: #e5a326; }
 .analysis-ai-finding.low { border-left-color: #56a269; }
 
-.analysis-ai-finding:hover,
-.analysis-ai-finding.selected {
+.analysis-ai-finding:hover {
   border-color: #ff9a67;
   box-shadow: 0 2px 8px rgba(50, 30, 15, 0.09);
+}
+
+.analysis-ai-finding.selected {
+  border-color: #ff7a36;
+  background: #fff8f3;
+  box-shadow: 0 0 0 1px rgba(255, 122, 54, 0.2);
 }
 
 .analysis-ai-finding:focus-visible,
@@ -643,7 +728,7 @@
 .analysis-ai-category,
 .analysis-ai-rubric {
   padding: 0.22rem 0.45rem;
-  border-radius: 4px;
+  border-radius: 6px;
   background: #f3f0ec;
   color: #5f554e;
   font-size: 0.72rem;
@@ -683,11 +768,6 @@
   flex-wrap: wrap;
   gap: 0.65rem;
   margin-top: 1rem;
-}
-
-.analysis-ai-actions > span {
-  color: #777;
-  font-size: 0.8rem;
 }
 
 .analysis-ai-disclaimer,
@@ -789,6 +869,17 @@
   margin-bottom: 0.8rem;
 }
 
+.analysis-pdf-heading .compact-toolbar {
+  flex-wrap: wrap;
+}
+
+.analysis-pdf-heading .analysis-report-download-button {
+  min-height: 1.8em;
+  padding: 0.15em 0.65em;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
 .analysis-pdf-heading h2 {
   font-family: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
   font-weight: 800;
@@ -834,8 +925,12 @@
 }
 
 .analysis-pdf-highlight {
-  background: #ffe179;
-  box-shadow: 0 0 0 1px rgba(207, 143, 0, 0.25);
+  color: transparent;
+  background: rgb(255 224 0 / 42%);
+  box-shadow: none;
+  padding: 0;
+  border-radius: 0;
+  text-decoration: none;
 }
 
 .analysis-pdf-loading,
@@ -869,14 +964,19 @@
 }
 
 @media (max-width: 640px) {
+  .analysis-review-status {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .analysis-review-status > p {
+    grid-column: auto;
+  }
+
   .analysis-ai-heading,
   .analysis-ai-findings-heading,
   .analysis-pdf-heading {
     flex-direction: column;
-  }
-
-  .analysis-ai-findings-heading span {
-    text-align: left;
   }
 
   .analysis-ai-status {
@@ -892,6 +992,23 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .analysis-ai-counts > div {
+    padding: 0.45rem 0.6rem;
+  }
+
+  .analysis-ai-counts > div:nth-child(2) {
+    border-right: 0;
+  }
+
+  .analysis-ai-counts > div:nth-child(n + 3) {
+    padding-top: 0.55rem;
+    border-top: 1px solid #e8e4df;
+  }
+
+  .analysis-ai-counts > div:nth-child(3) {
+    padding-left: 0;
+  }
+
   .analysis-legacy-counts {
     display: none;
   }
@@ -904,6 +1021,15 @@
 
 @media (max-width: 768px) {
   .analysis-container { padding: 1rem; }
+
+  .analysis-header {
+    padding-top: 3rem;
+  }
+
+  .analysis-header-exit-link {
+    top: 0.75rem;
+    right: 0.75rem;
+  }
 
   .analysis-panel-title { font-size: 22px; }
 }

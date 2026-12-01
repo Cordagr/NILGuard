@@ -13,9 +13,10 @@
 }
 
 .money-basics-header-content {
-  width: min(1200px, calc(100% - 4rem));
-  margin: 0 auto;
-  padding: 2rem 0;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 2rem 2.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -46,7 +47,9 @@
 }
 
 .money-back-button {
+  align-self: flex-start;
   flex-shrink: 0;
+  margin: 0;
   border: 1px solid #ccc;
   background: #fff;
   color: #222;
@@ -63,7 +66,7 @@
 /* MAIN CONTENT */
 
 .money-basics-content {
-  width: min(1200px, calc(100% - 4rem));
+  width: min(1600px, calc(100% - 5rem));
   margin: 0 auto;
   padding: 2.5rem 0 4rem;
 }
@@ -628,6 +631,10 @@
     align-items: flex-start;
   }
 
+  .money-back-button {
+    align-self: flex-start;
+  }
+
   .money-basics-content {
     width: calc(100% - 2rem);
     padding-top: 1.5rem;
@@ -671,4 +678,148 @@
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+.money-basics-page {
+  background: #F5F0E8;
+  color: #181818;
+}
+
+.money-basics-header-content {
+  padding: 2rem 2.5rem;
+}
+
+.money-basics-header .learning-logo-wrap {
+  height: 84px;
+  margin-bottom: 0.25rem;
+}
+
+.money-basics-header {
+  background: #F5F0E8;
+  border-color: #D8C8B5;
+}
+
+.money-basics-header h1 {
+  color: #E84B0B;
+}
+
+.money-back-button {
+  border-color: #D8C8B5;
+  min-height: 38px;
+  color: #181818;
+  padding: 0 14px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.money-back-button:hover {
+  background: #F7F8FA;
+}
+
+.money-basics-content {
+  padding-top: 1.5rem;
+}
+
+.money-progress-section,
+.money-lesson-sidebar,
+.money-lesson-card,
+.money-module-footer {
+  border-color: #D8C8B5;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+}
+
+.money-progress-bar {
+  background: #E8DFD3;
+}
+
+.money-progress-fill,
+.money-lesson-nav.active .money-lesson-number,
+.budget-flow-step > span {
+  background: #E84B0B;
+}
+
+.money-lesson-nav:hover {
+  background: #F8F5F0;
+}
+
+.money-lesson-nav.active {
+  border-color: #EBC4AF;
+  background: #FFF3EB;
+  color: #181818;
+}
+
+.money-lesson-number,
+.income-source-icon,
+.checkmark {
+  background: #F0E6D8;
+}
+
+.money-lesson-card-header,
+.money-lesson-navigation {
+  border-color: #D8C8B5;
+}
+
+.money-definition-box,
+.budget-flow-step {
+  background: #F8F5F0;
+}
+
+.money-definition-box {
+  border-left-color: #E84B0B;
+}
+
+.money-example-card,
+.income-source-card,
+.budget-example,
+.budget-checklist {
+  border-color: #D8C8B5;
+}
+
+.money-example-card h4,
+.budget-example-header {
+  border-color: #D8C8B5;
+  background: #F8F5F0;
+}
+
+.money-example-total {
+  border-color: #D8C8B5;
+  background: #FCFAF7;
+}
+
+.money-example-result {
+  background: #FFF3EB;
+}
+
+.money-example-row,
+.budget-category,
+.budget-checklist > div {
+  border-color: #E8DFD3;
+}
+
+.money-tip {
+  border-color: #F3D0A6;
+  background: #FFF7ED;
+}
+
+.money-primary-button {
+  border: 1px solid #222;
+  background: #222;
+  color: #fff;
+}
+
+.money-primary-button:hover {
+  border-color: #444;
+  background: #444;
+}
+
+.money-secondary-button {
+  border: 1px solid #E84B0B;
+  background: #fff;
+  color: #D9430A;
+}
+
+.money-secondary-button:hover:not(:disabled) {
+  background: #FFF3EB;
 }

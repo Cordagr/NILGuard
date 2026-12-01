@@ -126,7 +126,7 @@ export async function saveComplianceGuidelines(user, requestId, guidelines) {
 export function getComplianceRequestFileUrl(user, requestId) {
   const userId = getUserId(user);
   const searchParams = new URLSearchParams({ userId });
-  return `${API_BASE_URL}/compliance/requests/${requestId}/file?${searchParams.toString()}`;
+  return `${API_BASE_URL}/compliance/requests/${encodeURIComponent(requestId)}/file?${searchParams.toString()}`;
 }
 
 export async function listComplianceMessages() {

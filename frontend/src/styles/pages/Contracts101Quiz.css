@@ -1,21 +1,23 @@
 .contracts101-quiz-page {
   min-height: 100vh;
-  background: #f5f7fa;
+  background: #F5F0E8;
+  color: #181818;
   font-family: var(--font-family);
 }
 
 .contracts101-quiz-header {
-  background: #ffffff;
-  border-bottom: 1px solid #e5e7eb;
+  background: #F5F0E8;
+  border-bottom: 1px solid #D8C8B5;
 }
 
 .contracts101-quiz-header-content {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 32px 24px;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 2rem 2.5rem;
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 24px;
 }
 
@@ -24,13 +26,13 @@
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: #6b7280;
+  color: #E84B0B;
 }
 
 .contracts101-quiz-header h1 {
   margin: 0;
   font-size: 2rem;
-  color: #111827;
+  color: #E84B0B;
 }
 
 .contracts101-quiz-subtitle {
@@ -39,18 +41,24 @@
 }
 
 .contracts101-quiz-back-button {
-  border: 1px solid #d1d5db;
+  align-self: flex-start;
+  flex-shrink: 0;
+  min-height: 38px;
+  margin: 0;
+  border: 1px solid #D8C8B5;
   background: #ffffff;
-  color: #374151;
-  border-radius: 8px;
-  padding: 10px 16px;
-  font-weight: 700;
+  color: #181818;
+  border-radius: 7px;
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
 }
 
 .contracts101-quiz-back-button:hover {
-  background: #f9fafb;
+  background: #F7F8FA;
 }
 
 .contracts101-quiz-content {
@@ -61,7 +69,7 @@
 
 .contracts101-quiz-card {
   background: #ffffff;
-  border: 1px solid #e5e7eb;
+  border: 1px solid #D8C8B5;
   border-radius: 12px;
   overflow: hidden;
 }
@@ -103,7 +111,7 @@
 
 .contracts101-quiz-progress-fill {
   height: 100%;
-  background: #2563eb;
+  background: #E84B0B;
   border-radius: 999px;
   transition: width 0.25s ease;
 }
@@ -131,7 +139,7 @@
   align-items: center;
   gap: 14px;
   padding: 16px;
-  border: 1px solid #d1d5db;
+  border: 1px solid #D8C8B5;
   border-radius: 9px;
   background: #ffffff;
   color: #374151;
@@ -141,13 +149,13 @@
 }
 
 .contracts101-answer:hover {
-  background: #f9fafb;
-  border-color: #9ca3af;
+  background: #FFF7ED;
+  border-color: #F3D0A6;
 }
 
 .contracts101-answer.selected {
-  border-color: #2563eb;
-  background: #eff6ff;
+  border-color: #E84B0B;
+  background: #FFF3EB;
 }
 
 .contracts101-answer-letter {
@@ -164,8 +172,8 @@
 }
 
 .contracts101-answer.selected .contracts101-answer-letter {
-  border-color: #2563eb;
-  color: #2563eb;
+  border-color: #E84B0B;
+  color: #E84B0B;
 }
 
 .contracts101-answer-text {
@@ -187,8 +195,8 @@
 }
 
 .contracts101-answer.selected .contracts101-answer-radio {
-  border-color: #2563eb;
-  color: #2563eb;
+  border-color: #E84B0B;
+  color: #E84B0B;
 }
 
 .contracts101-quiz-navigation {
@@ -196,7 +204,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 20px 32px;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid #D8C8B5;
 }
 
 .contracts101-quiz-secondary,
@@ -208,19 +216,19 @@
 }
 
 .contracts101-quiz-secondary {
-  border: 1px solid #d1d5db;
+  border: 1px solid #E84B0B;
   background: #ffffff;
-  color: #374151;
+  color: #D9430A;
 }
 
 .contracts101-quiz-primary {
-  border: 1px solid #2563eb;
-  background: #2563eb;
-  color: #ffffff;
+  border: 1px solid #E84B0B;
+  background: #ffffff;
+  color: #D9430A;
 }
 
 .contracts101-quiz-primary:hover {
-  background: #1d4ed8;
+  background: #FFF3EB;
 }
 
 .contracts101-quiz-secondary:disabled {
@@ -232,7 +240,7 @@
 
 .contracts101-results-card {
   background: #ffffff;
-  border: 1px solid #e5e7eb;
+  border: 1px solid #D8C8B5;
   border-radius: 12px;
   padding: 42px;
   text-align: center;
@@ -257,7 +265,7 @@
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: #6b7280;
+  color: #E84B0B;
 }
 
 .contracts101-results-card h2 {
@@ -281,7 +289,7 @@
   margin-bottom: 20px;
   padding: 18px 28px;
   border-radius: 10px;
-  background: #f9fafb;
+  background: #F8F5F0;
 }
 
 .contracts101-score {
@@ -329,24 +337,29 @@
 }
 
 .contracts101-results-secondary {
-  border: 1px solid #d1d5db;
+  border: 1px solid #E84B0B;
   background: #ffffff;
-  color: #374151;
+  color: #D9430A;
 }
 
 .contracts101-results-primary {
-  border: 1px solid #2563eb;
-  background: #2563eb;
-  color: #ffffff;
+  border: 1px solid #E84B0B;
+  background: #ffffff;
+  color: #D9430A;
 }
 
 .contracts101-results-primary:hover {
-  background: #1d4ed8;
+  background: #FFF3EB;
 }
 
 @media (max-width: 650px) {
   .contracts101-quiz-header-content {
     flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .contracts101-quiz-back-button {
+    align-self: flex-start;
   }
 
   .contracts101-quiz-top {

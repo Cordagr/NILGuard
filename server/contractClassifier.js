@@ -207,6 +207,8 @@ function extractAgreementMetadata(text) {
 
   const metadata = {
     athleteName: '',
+    athleteEmail: '',
+    school: '',
     brandPayer: '',
     contractValue: '',
     startDate: '',
@@ -268,6 +270,7 @@ function extractAgreementMetadata(text) {
   const athletePatterns = [
     /(?:^|\n)\s*Name\s*:\s*([^\n\r]+)/i,
     /\b(?:athlete|student[- ]athlete)\s+name\s*:\s*([^\n\r,;]+)/i,
+    /\bAthlete\s*:\s*([^\n\r,;]+)/i,
     /\bName\s*:\s*([^\n\r,;]+?)(?=\s+(?:University|School|Sport)\s*:|[,;\n\r]|$)/i,
     /\bATHLETE\b[\s\S]{0,900}?\bName\s*:\s*([^\n\r,;]+)/i
   ];
@@ -278,6 +281,21 @@ function extractAgreementMetadata(text) {
       metadata.athleteName = normalizeExtractedValue(match[1]);
       break;
     }
+  }
+
+  const athleteEmailMatch = source.match(
+    /\b(?:athlete|student[- ]athlete)\s+email\s*:\s*([^\s,;]+)/i
+  );
+  const athleteEmail = normalizeExtractedValue(athleteEmailMatch?.[1]);
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(athleteEmail)) {
+    metadata.athleteEmail = athleteEmail;
+  }
+
+  const schoolMatch = source.match(
+    /\b((?:the\s+)?(?:university|college)\s+of\s+[A-Za-z][A-Za-z&.'-]*(?:\s+[A-Za-z][A-Za-z&.'-]*){0,5})(?=\s+(?:department|athletics|athletic|office|school)\b|[\n\r,;]|$)/i
+  );
+  if (schoolMatch) {
+    metadata.school = normalizeExtractedValue(schoolMatch[1]);
   }
 
   /* BRAND / PAYER ---------------------------------------------- */
@@ -672,6 +690,7 @@ export function classifyContractText(
       title: 'Missing Compensation Clause',
       summary:
         'The contract does not mention compensation, consideration, or payment.',
+      passSummary: 'Compensation or payment terms were identified.',
       check: (t) =>
         !t.includes('compensation') &&
         !t.includes('consideration') &&
@@ -683,6 +702,7 @@ export function classifyContractText(
       title: 'Missing Termination Clause',
       summary:
         'The contract does not mention a termination date or termination clause.',
+      passSummary: 'A termination provision was identified.',
       check: (t) =>
         !t.includes('termination')
     },
@@ -692,6 +712,7 @@ export function classifyContractText(
       title: 'Missing Governing Law Clause',
       summary:
         'The contract does not specify a governing law.',
+      passSummary: 'A governing law provision was identified.',
       check: (t) =>
         !t.includes('governing law')
     },
@@ -701,6 +722,7 @@ export function classifyContractText(
       title: 'Missing Signature Block',
       summary:
         'The contract does not mention a signature or signed section.',
+      passSummary: 'A signature or signed section was identified.',
       check: (t) =>
         !t.includes('signature') &&
         !t.includes('signed')
@@ -711,6 +733,7 @@ export function classifyContractText(
       title: 'Missing Party Definitions',
       summary:
         'The contract does not define the parties (e.g., "between", "parties").',
+      passSummary: 'The contract identifies the parties.',
       check: (t) =>
         !t.includes('between') &&
         !t.includes('parties')
@@ -721,6 +744,7 @@ export function classifyContractText(
       title: 'Missing NIL Disclosure',
       summary:
         'The contract does not mention NIL (Name, Image, and Likeness) rights.',
+      passSummary: 'The contract references NIL rights.',
       check: (t) =>
         !t.includes(
           'name, image, and likeness'
@@ -736,6 +760,7 @@ export function classifyContractText(
       title: 'Missing Exclusivity Statement',
       summary:
         'The contract does not mention exclusivity or non-exclusivity.',
+      passSummary: 'An exclusivity or non-exclusivity statement was identified.',
       check: (t) =>
         !t.includes('exclusive') &&
         !t.includes('exclusivity') &&
@@ -766,10 +791,7 @@ export function classifyContractText(
           'Missing ',
           ''
         ),
-        summary: `The contract contains a valid ${rule.title
-          .replace('Missing ', '')
-          .replace('Clause', '')
-          .toLowerCase()}.`,
+        summary: rule.passSummary,
         severity: 'low',
         status: 'pass',
         matchedTerms: [],
@@ -837,6 +859,8 @@ export async function analyzeContractPdf(
       preview: '',
       agreementMetadata: {
         athleteName: '',
+        athleteEmail: '',
+        school: '',
         brandPayer: '',
         contractValue: '',
         startDate: '',
